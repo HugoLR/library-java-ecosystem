@@ -1,0 +1,7 @@
+# Configuración de la app (piensa en un .env con estructura).
+spring:
+  application:
+    name: mini-biblioteca
+
+server:
+  port: 8080
