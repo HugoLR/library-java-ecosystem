@@ -1,5 +1,6 @@
 package com.hugo.biblioteca;
 
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
@@ -16,8 +17,9 @@ public class HoraControllerTest {
   
   @Test
   void getCurrentHour() throws Exception {
-    mockMvc.perform(get("api/hour"))
-            .andExpect(status().isOk());
+    mockMvc.perform(get("/api/hora"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.hora").exists());
   }
   
 }
