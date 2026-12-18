@@ -33,6 +33,14 @@
             <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
 
+        <!-- Reinicio automático en desarrollo al recompilar (no se incluye en el .jar final) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-devtools</artifactId>
+            <scope>runtime</scope>
+            <optional>true</optional>
+        </dependency>
+
         <!-- Herramientas de test (JUnit, AssertJ, MockMvc...) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
