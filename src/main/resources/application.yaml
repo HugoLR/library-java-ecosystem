@@ -3,5 +3,21 @@ spring:
   application:
     name: mini-biblioteca
 
+  # La conexión a Postgres (url, usuario, contraseña) la pone spring-boot-docker-compose
+  # leyendo compose.yaml. En producción (etapa 5) la daremos con variables de entorno.
+
+  jpa:
+    hibernate:
+      # TEMPORAL: Hibernate crea/modifica las tablas solo, a partir de las entidades.
+      # Cómodo para aprender, peligroso en producción. En la etapa 4 lo sustituye Liquibase.
+      ddl-auto: update
+    # Muestra en consola cada SQL que ejecuta Hibernate. Imprescindible para aprender JPA.
+    show-sql: true
+    properties:
+      hibernate.format_sql: true
+    # Desactiva "Open Session In View": sin esto, Hibernate puede lanzar consultas
+    # ocultas mientras se genera el JSON. Mejor que falle y nos enteremos.
+    open-in-view: false
+
 server:
   port: 9090

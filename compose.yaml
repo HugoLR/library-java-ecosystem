@@ -1,0 +1,18 @@
+# Postgres para desarrollo. No hace falta levantarlo a mano: al hacer
+# `./mvnw spring-boot:run`, spring-boot-docker-compose lo arranca y le pasa
+# a la app la URL, el usuario y la contraseña automáticamente.
+# (Docker Desktop tiene que estar abierto.)
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: biblioteca
+      POSTGRES_USER: biblioteca
+      POSTGRES_PASSWORD: biblioteca
+    ports:
+      - "5432:5432"
+    volumes:
+      - datos-postgres:/var/lib/postgresql/data
+
+volumes:
+  datos-postgres:

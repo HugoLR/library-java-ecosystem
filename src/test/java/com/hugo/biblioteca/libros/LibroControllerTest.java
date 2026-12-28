@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
@@ -28,8 +29,10 @@ class LibroControllerTest {
 
     @Test
     void crearDevuelve201ConElLibro() throws Exception {
-        when(service.crear("Rayuela", "Julio Cortázar"))
-                .thenReturn(new Libro(1L, "Rayuela", "Julio Cortázar", false));
+        Libro rayuela = new Libro("Rayuela", "Julio Cortázar");
+        // El id lo asigna la BD; en un test sin BD lo ponemos "a la fuerza".
+        ReflectionTestUtils.setField(rayuela, "id", 1L);
+        when(service.crear("Rayuela", "Julio Cortázar")).thenReturn(rayuela);
 
         mockMvc.perform(post("/api/libros")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -43,9 +46,13 @@ class LibroControllerTest {
 
     @Test
     void prestarUnLibroYaPrestadoDevuelve409() throws Exception {
-        when(service.prestar(1L)).thenThrow(new LibroYaPrestadoException(1L));
+        when(service.prestar(1L, 7L)).thenThrow(new LibroYaPrestadoException(1L));
 
-        mockMvc.perform(post("/api/libros/1/prestamo"))
+        mockMvc.perform(post("/api/libros/1/prestamo")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"socioId": 7}
+                                """))
                 .andExpect(status().isConflict());
     }
 

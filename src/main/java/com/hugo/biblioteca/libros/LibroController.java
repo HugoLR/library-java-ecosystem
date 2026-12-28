@@ -50,9 +50,13 @@ public class LibroController {
         return service.crear(body.titulo(), body.autor());
     }
 
+    /** Para prestar ahora hay que decir a qué socio: {"socioId": 1} */
+    public record SolicitudPrestamo(Long socioId) {
+    }
+
     @PostMapping("/{id}/prestamo")
-    public Libro prestar(@PathVariable Long id) {
-        return service.prestar(id);
+    public Libro prestar(@PathVariable Long id, @RequestBody SolicitudPrestamo body) {
+        return service.prestar(id, body.socioId());
     }
 
     @PostMapping("/{id}/devolucion")

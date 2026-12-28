@@ -3,23 +3,33 @@ package com.hugo.biblioteca.libros;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.hugo.biblioteca.prestamos.Prestamo;
+import com.hugo.biblioteca.prestamos.PrestamoRepository;
+import com.hugo.biblioteca.socios.Socio;
+import com.hugo.biblioteca.socios.SocioService;
 
 /**
- * Capa de negocio: aquí viven las reglas ("no se presta un libro ya prestado").
- * No sabe nada de HTTP (ni JSON, ni códigos de estado) ni de cómo se guardan los datos.
+ * Capa de negocio. Fíjate en @Transactional: cada método público se ejecuta dentro
+ * de una transacción de base de datos. O se guarda TODO lo que hizo el método, o
+ * NADA (si se lanza una excepción, se hace rollback).
  *
- * Inyección de dependencias por constructor: el service PIDE un LibroRepository
- * y Spring se lo pasa al crearlo. Nunca hacemos `new LibroRepositoryEnMemoria()`.
- * Es como recibir algo por props o por un Context en lugar de importarlo a fuego.
- * Gracias a eso, en un test podemos pasarle un repositorio falso.
+ * `readOnly = true` a nivel de clase es el valor por defecto (solo lecturas);
+ * los métodos que escriben lo sobrescriben con @Transactional a secas.
  */
 @Service
+@Transactional(readOnly = true)
 public class LibroService {
 
     private final LibroRepository repository;
+    private final PrestamoRepository prestamoRepository;
+    private final SocioService socioService;
 
-    public LibroService(LibroRepository repository) {
+    public LibroService(LibroRepository repository, PrestamoRepository prestamoRepository, SocioService socioService) {
         this.repository = repository;
+        this.prestamoRepository = prestamoRepository;
+        this.socioService = socioService;
     }
 
     public List<Libro> listar() {
@@ -29,31 +39,45 @@ public class LibroService {
     public Libro obtener(Long id) {
         return repository.findById(id).orElseThrow(() -> new LibroNoEncontradoException(id));
     }
-    
+
+    /** Antes filtrábamos en Java; ahora el filtro lo hace la base de datos (WHERE). */
     public List<Libro> listarDisponibles() {
-        return repository.findAll().stream()
-            .filter(libro -> !libro.prestado())
-            .toList();
+        return repository.findByPrestadoFalse();
     }
 
+    @Transactional
     public Libro crear(String titulo, String autor) {
-        return repository.save(new Libro(null, titulo, autor, false));
+        return repository.save(new Libro(titulo, autor));
     }
 
-    public Libro prestar(Long id) {
+    @Transactional
+    public Libro prestar(Long id, Long socioId) {
         Libro libro = obtener(id);
-        if (libro.prestado()) {
+        if (libro.isPrestado()) {
             throw new LibroYaPrestadoException(id);
         }
-        
-        return repository.save(libro.prestar());
+        Socio socio = socioService.obtener(socioId);
+
+        libro.prestar();
+        prestamoRepository.save(new Prestamo(libro, socio));
+
+        // ¿Y el repository.save(libro)? No hace falta: `libro` es una entidad "gestionada".
+        // Hibernate recuerda cómo estaba al leerla y, al cerrar la transacción,
+        // genera el UPDATE por los campos que cambiaron ("dirty checking").
+        return libro;
     }
 
+    @Transactional
     public Libro devolver(Long id) {
         Libro libro = obtener(id);
-        if (!libro.prestado()) {
+        if (!libro.isPrestado()) {
             throw new LibroNoPrestadoException(id);
         }
-        return repository.save(libro.devolver());
+        Prestamo prestamo = prestamoRepository.findByLibroIdAndFechaDevolucionIsNull(id)
+                .orElseThrow(() -> new IllegalStateException("Libro " + id + " marcado como prestado sin préstamo activo"));
+
+        prestamo.cerrar();
+        libro.devolver();
+        return libro;
     }
 }

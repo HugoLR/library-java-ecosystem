@@ -1,20 +1,17 @@
 package com.hugo.biblioteca.libros;
 
 import java.util.List;
-import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
 
 /**
- * Capa de acceso a datos: solo sabe guardar y leer, nada de reglas de negocio.
+ * Ya no escribimos la implementación: Spring Data JPA la genera al arrancar.
+ * Al extender JpaRepository<Libro, Long> heredamos findAll, findById, save, delete...
  *
- * Es una INTERFAZ (un contrato), no una implementación. El service depende de
- * este contrato y no le importa si los datos viven en memoria, en Postgres o en
- * otro sitio. En la etapa 3 cambiaremos la implementación por JPA sin tocar el service.
+ * Y los métodos con nombres que siguen una convención se convierten en SQL:
+ *   findByPrestadoFalse()  ->  select * from libro where prestado = false
  */
-public interface LibroRepository {
+public interface LibroRepository extends JpaRepository<Libro, Long> {
 
-    List<Libro> findAll();
-
-    Optional<Libro> findById(Long id);
-
-    Libro save(Libro libro);
+    List<Libro> findByPrestadoFalse();
 }
