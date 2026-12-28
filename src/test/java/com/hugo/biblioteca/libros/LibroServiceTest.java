@@ -3,6 +3,8 @@ package com.hugo.biblioteca.libros;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.util.List;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -42,5 +44,18 @@ class LibroServiceTest {
     void obtenerUnLibroInexistenteFalla() {
         assertThatThrownBy(() -> service.obtener(99L))
                 .isInstanceOf(LibroNoEncontradoException.class);
+    }
+    
+    @Test
+    void soloListarDisponibles() {
+        Libro rayuela = service.crear("Rayuela", "Julio Cortázar");
+        service.crear("El mundo de Sofía", "Jostein Gaarder");
+        service.prestar(rayuela.id());
+        
+       List<Libro> disponibles = service.listarDisponibles();
+       
+       assertThat(disponibles)
+        .isNotEmpty()
+        .allMatch(libro -> !libro.prestado());
     }
 }

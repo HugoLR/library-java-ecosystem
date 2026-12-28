@@ -29,6 +29,12 @@ public class LibroService {
     public Libro obtener(Long id) {
         return repository.findById(id).orElseThrow(() -> new LibroNoEncontradoException(id));
     }
+    
+    public List<Libro> listarDisponibles() {
+        return repository.findAll().stream()
+            .filter(libro -> !libro.prestado())
+            .toList();
+    }
 
     public Libro crear(String titulo, String autor) {
         return repository.save(new Libro(null, titulo, autor, false));

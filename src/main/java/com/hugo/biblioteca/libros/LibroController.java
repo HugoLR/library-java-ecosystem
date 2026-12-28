@@ -38,6 +38,11 @@ public class LibroController {
     public Libro obtener(@PathVariable Long id) {
         return service.obtener(id);
     }
+    
+    @GetMapping("/disponibles")
+    public List<Libro> listarDisponibles() {
+        return service.listarDisponibles();
+    }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
