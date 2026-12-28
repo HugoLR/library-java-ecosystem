@@ -48,4 +48,12 @@ class LibroControllerTest {
         mockMvc.perform(post("/api/libros/1/prestamo"))
                 .andExpect(status().isConflict());
     }
+
+    @Test
+    void devolverUnLibroNoPrestadoDevuelve409() throws Exception {
+        when(service.devolver(1L)).thenThrow(new LibroNoPrestadoException(1L));
+
+        mockMvc.perform(post("/api/libros/1/devolucion"))
+                .andExpect(status().isConflict());
+    }
 }

@@ -45,10 +45,15 @@ public class LibroService {
         if (libro.prestado()) {
             throw new LibroYaPrestadoException(id);
         }
+        
         return repository.save(libro.prestar());
     }
 
     public Libro devolver(Long id) {
-        return repository.save(obtener(id).devolver());
+        Libro libro = obtener(id);
+        if (!libro.prestado()) {
+            throw new LibroNoPrestadoException(id);
+        }
+        return repository.save(libro.devolver());
     }
 }

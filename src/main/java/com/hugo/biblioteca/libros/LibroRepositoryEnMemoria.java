@@ -20,7 +20,7 @@ import org.springframework.stereotype.Repository;
  * lo usan a la vez todas las peticiones, cada una en su propio hilo. Un HashMap
  * normal podría corromperse. En frontend casi nunca piensas en esto; en backend, siempre.
  */
-@Repository
+
 public class LibroRepositoryEnMemoria implements LibroRepository {
 
     private final Map<Long, Libro> libros = new ConcurrentHashMap<>();

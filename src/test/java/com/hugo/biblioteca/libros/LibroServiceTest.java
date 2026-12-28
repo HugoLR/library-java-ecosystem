@@ -41,6 +41,24 @@ class LibroServiceTest {
     }
 
     @Test
+    void devolverMarcaElLibroComoDisponible() {
+        Libro libro = service.crear("Rayuela", "Julio Cortázar");
+        service.prestar(libro.id());
+
+        Libro devuelto = service.devolver(libro.id());
+
+        assertThat(devuelto.prestado()).isFalse();
+    }
+
+    @Test
+    void noSePuedeDevolverUnLibroNoPrestado() {
+        Libro libro = service.crear("Rayuela", "Julio Cortázar");
+
+        assertThatThrownBy(() -> service.devolver(libro.id()))
+                .isInstanceOf(LibroNoPrestadoException.class);
+    }
+
+    @Test
     void obtenerUnLibroInexistenteFalla() {
         assertThatThrownBy(() -> service.obtener(99L))
                 .isInstanceOf(LibroNoEncontradoException.class);
